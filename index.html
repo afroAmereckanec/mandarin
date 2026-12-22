@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Завдання від Мандаринчика</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            width: 100%;
+            font-family: 'Comfortaa', 'Nunito', sans-serif;
+            background: linear-gradient(160deg, #FFF3E0 0%, #FFE082 45%, #FFB74D 100%);
+            color: #4E342E;
+            overflow-x: hidden;
+        }
+
+        /* Декоративне тло */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 12% 18%, rgba(255,255,255,0.45) 0%, transparent 18%),
+                radial-gradient(circle at 88% 12%, rgba(255,255,255,0.4) 0%, transparent 20%),
+                radial-gradient(circle at 80% 85%, rgba(255,235,59,0.3) 0%, transparent 24%),
+                radial-gradient(circle at 18% 82%, rgba(255,152,0,0.2) 0%, transparent 22%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .app {
+            position: relative;
+            z-index: 10;
+            max-width: 820px;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 14px 14px 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Верхня панель */
+        .top-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .progress-row {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 3px solid #FFFFFF;
+            border-radius: 999px;
+            padding: 6px 12px;
+            box-shadow: 0 5px 0 rgba(230, 81, 0, 0.16);
+        }
+
+        .prog-dot {
+            font-size: clamp(18px, 4.2vw, 24px);
+            opacity: 0.28;
+            filter: grayscale(1);
+            transform: scale(0.9);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            line-height: 1;
+        }
+
+        .prog-dot.done {
+            opacity: 1;
+            filter: grayscale(0);
+            transform: scale(1.12);
+        }
+
+        .prog-dot.current {
+            opacity: 0.75;
+            filter: grayscale(0);
+            animation: pulseDot 1.4s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.22); }
+        }
+
+        .icon-btn {
+            width: 50px;
+            height: 50px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            border: 4px solid #FFF;
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 0 rgba(230, 81, 0, 0.2);
+            transition: transform 0.12s ease;
+        }
+
+        .icon-btn:active {
+            transform: translateY(3px) scale(0.95);
+        }
+
+        /* Картка екрану */
+        .screen {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: clamp(28px, 6.5vw, 48px);
+            font-weight: 900;
+            color: #FFFFFF;
+            text-shadow: 0 5px 0 #E65100, 0 8px 18px rgba(191, 54, 12, 0.3);
+            margin: 8px 0 10px;
+            line-height: 1.18;
+        }
+
+        .subtitle {
+            font-size: clamp(16px, 3.6vw, 22px);
+            font-weight: 700;
+            color: #6D2600;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 10px 20px;
+            border-radius: 24px;
+            margin: 0 0 18px;
+            max-width: 600px;
+            box-shadow: 0 4px 10px rgba(230, 81, 0, 0.12);
+        }
+
+        /* Головний герой — Мандаринчик */
+        .hero-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 4px 0 12px;
+            width: 100%;
+        }
+
+        .mandarin-svg {
+            width: clamp(110px, 24vw, 155px);
+            height: auto;
+            filter: drop-shadow(0 8px 12px rgba(191, 54, 12, 0.22));
+            transform-origin: bottom center;
+            transition: transform 0.2s ease;
+        }
+
+        .mandarin-svg.big {
+            width: clamp(160px, 38vw, 220px);
+        }
+
+        .mandarin-svg.jump {
+            animation: heroJump 0.65s cubic-bezier(0.28, 0.84, 0.42, 1);
+        }
+
+        .mandarin-svg.wiggle {
+            animation: heroWiggle 0.45s ease;
+        }
+
+        @keyframes heroJump {
+            0% { transform: translateY(0) scale(1, 1); }
+            30% { transform: translateY(-28px) scale(0.95, 1.08); }
+            60% { transform: translateY(0) scale(1.08, 0.92); }
+            80% { transform: translateY(-10px) scale(0.98, 1.02); }
+            100% { transform: translateY(0) scale(1, 1); }
+        }
+
+        @keyframes heroWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-9deg); }
+            50% { transform: rotate(9deg); }
+            75% { transform: rotate(-5deg); }
+        }
+
+        /* Хмарка слів Мандаринчика */
+        .speech-bubble {
+            position: relative;
+            background: #FFFFFF;
+            border: 4px solid #FF9800;
+            border-radius: 26px;
+            padding: 12px 18px;
+            font-size: clamp(15px, 3.6vw, 20px);
+            font-weight: 800;
+            color: #5D4037;
+            max-width: 380px;
+            text-align: left;
+            box-shadow: 0 6px 0 rgba(230, 81, 0, 0.16);
+            line-height: 1.35;
+        }
+
+        /* Картка завдання */
+        .card {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border: 5px solid #FFFFFF;
+            border-radius: 32px;
+            padding: clamp(16px, 4vw, 26px);
+            box-shadow: 0 10px 0 rgba(230, 81, 0, 0.16), 0 14px 28px rgba(0, 0, 0, 0.08);
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .q-badge {
+            background: #FF9800;
+            color: #FFFFFF;
+            font-weight: 900;
+            font-size: clamp(14px, 3vw, 17px);
+            padding: 5px 14px;
+            border-radius: 999px;
+            box-shadow: 0 3px 0 #E65100;
+        }
+
+        .speak-btn {
+            border: 3px solid #FFE082;
+            background: #FFF8E1;
+            color: #E65100;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-family: inherit;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 3px 0 rgba(230, 81, 0, 0.18);
+            transition: transform 0.12s ease;
+        }
+
+        .speak-btn:active {
+            transform: translateY(2px);
+        }
+
+        .question-text {
+            font-size: clamp(20px, 4.8vw, 28px);
+            font-weight: 900;
+            color: #4E342E;
+            margin: 0 0 18px;
+            line-height: 1.32;
+        }
+
+        /* Блок підказок */
+        .hints-section {
+            margin-bottom: 18px;
+        }
+
+        .hints-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .hint-btn {
+            border: 3px solid #FFD54F;
+            background: linear-gradient(180deg, #FFFDE7 0%, #FFF59D 100%);
+            color: #795548;
+            border-radius: 18px;
+            padding: 10px 8px;
+            font-family: inherit;
+            font-size: clamp(12px, 2.8vw, 15px);
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #FBC02D;
+            transition: transform 0.12s ease, opacity 0.2s;
+        }
+
+        .hint-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #FBC02D;
+        }
+
+        .hint-btn.opened {
+            background: linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 100%);
+            border-color: #81C784;
+            box-shadow: 0 4px 0 #66BB6A;
+            color: #2E7D32;
+        }
+
+        .hints-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hint-item {
+            background: #FFF8E1;
+            border: 2px dashed #FFB74D;
+            border-radius: 16px;
+            padding: 8px 14px;
+            font-size: clamp(14px, 3.2vw, 17px);
+            font-weight: 700;
+            color: #6D4C41;
+            text-align: left;
+            animation: popIn 0.25s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Варіанти відповідей */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 560px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            border: 4px solid #FFFFFF;
+            border-radius: 24px;
+            padding: 16px 12px;
+            background: linear-gradient(180deg, #FFF3E0 0%, #FFE0B2 100%);
+            color: #4E342E;
+            font-family: inherit;
+            font-size: clamp(17px, 3.8vw, 22px);
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 0 #FB8C00, 0 8px 14px rgba(0, 0, 0, 0.08);
+            transition: transform 0.14s ease, background 0.2s;
+        }
+
+        .option-btn .opt-emoji {
+            font-size: clamp(36px, 8vw, 48px);
+            line-height: 1;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #FB8C00;
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(180deg, #A5D6A7 0%, #66BB6A 100%);
+            color: #FFFFFF;
+            box-shadow: 0 6px 0 #2E7D32;
+            text-shadow: 0 2px 0 rgba(0,0,0,0.18);
+            animation: correctPop 0.45s ease;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(180deg, #FFCCBC 0%, #FFAB91 100%);
+            box-shadow: 0 6px 0 #E64A19;
+            animation: shakeGentle 0.45s ease;
+        }
+
+        @keyframes correctPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shakeGentle {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        /* Великі кнопки */
+        .big-btn {
+            border: 5px solid #FFFFFF;
+            border-radius: 999px;
+            padding: 16px 42px;
+            font-family: inherit;
+            font-size: clamp(22px, 5vw, 32px);
+            font-weight: 900;
+            color: #FFFFFF;
+            cursor: pointer;
+            text-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+            margin-top: 12px;
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #66BB6A 0%, #43A047 100%);
+            box-shadow: 0 8px 0 #2E7D32, 0 12px 22px rgba(46, 125, 50, 0.32);
+            animation: pulseBtn 1.8s ease-in-out infinite;
+        }
+
+        .btn-orange {
+            background: linear-gradient(180deg, #FFA726 0%, #F57C00 100%);
+            box-shadow: 0 8px 0 #E65100, 0 12px 22px rgba(230, 81, 0, 0.32);
+        }
+
+        .big-btn:active {
+            transform: translateY(6px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+
+        @keyframes pulseBtn {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Приз — склянка мандаринового соку */
+        .juice-stage {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 6px 0 8px;
+        }
+
+        .juice-svg {
+            width: clamp(180px, 44vw, 240px);
+            height: auto;
+            cursor: pointer;
+            filter: drop-shadow(0 14px 20px rgba(191, 54, 12, 0.26));
+            transition: transform 0.15s ease;
+        }
+
+        .juice-svg:active {
+            transform: scale(0.95) rotate(-2deg);
+        }
+
+        .bubble {
+            animation: bubbleFloat 2.4s ease-in-out infinite;
+        }
+        .bubble:nth-child(2) { animation-delay: 0.6s; }
+        .bubble:nth-child(3) { animation-delay: 1.2s; }
+
+        @keyframes bubbleFloat {
+            0%, 100% { transform: translateY(0); opacity: 0.7; }
+            50% { transform: translateY(-10px); opacity: 1; }
+        }
+
+        .drink-hint {
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid #FF9800;
+            border-radius: 999px;
+            padding: 8px 20px;
+            font-size: clamp(16px, 3.6vw, 20px);
+            font-weight: 800;
+            color: #E65100;
+            margin-top: 8px;
+            box-shadow: 0 4px 0 rgba(230, 81, 0, 0.16);
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app">
+    <!-- Верхня панель -->
+    <div class="top-bar">
+        <div class="progress-row" id="progress-row" aria-label="Прогрес завдань"></div>
+        <button class="icon-btn" id="sound-btn" aria-label="Увімкнути або вимкнути звук" title="Звук">🔊</button>
+    </div>
+
+    <!-- СТАРТОВИЙ ЕКРАН -->
+    <section id="start-screen" class="screen active">
+        <h1 class="title">Завдання від Мандаринчика</h1>
+        <p class="subtitle">Розгадай 8 веселих загадок та отримай смачний приз — склянку свіжого мандаринового соку! 🍊</p>
+
+        <svg class="mandarin-svg big" viewBox="0 0 200 210" aria-label="Мандаринчик">
+            <!-- Листочок -->
+            <path d="M102 58 C126 30, 152 44, 138 66 C126 76, 110 70, 102 58 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="5"/>
+            <path d="M98 62 L98 46" stroke="#6D4C41" stroke-width="7" stroke-linecap="round"/>
+            <!-- Святковий ковпачок -->
+            <g transform="translate(88, 56) rotate(-18)">
+                <polygon points="-32,8 0,-54 32,8" fill="#EC407A" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+                <line x1="-19" y1="-16" x2="19" y2="-16" stroke="#FFEB3B" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="0" cy="-56" r="10" fill="#FFEB3B" stroke="#FFFFFF" stroke-width="3"/>
+            </g>
+            <!-- Тіло -->
+            <ellipse cx="100" cy="126" rx="74" ry="64" fill="url(#mandGrad1)" stroke="#D84315" stroke-width="6"/>
+            <ellipse cx="72" cy="96" rx="18" ry="10" transform="rotate(-25 72 96)" fill="rgba(255,255,255,0.45)"/>
+            <!-- Рум'янець -->
+            <ellipse cx="64" cy="138" rx="14" ry="8" fill="rgba(255,82,82,0.4)"/>
+            <ellipse cx="136" cy="138" rx="14" ry="8" fill="rgba(255,82,82,0.4)"/>
+            <!-- Очі -->
+            <circle cx="76" cy="116" r="9" fill="#3E2723"/>
+            <circle cx="73" cy="112" r="3.5" fill="#FFFFFF"/>
+            <circle cx="124" cy="116" r="9" fill="#3E2723"/>
+            <circle cx="121" cy="112" r="3.5" fill="#FFFFFF"/>
+            <!-- Посмішка -->
+            <path d="M80 142 Q100 162 120 142" fill="none" stroke="#3E2723" stroke-width="6" stroke-linecap="round"/>
+            <defs>
+                <radialGradient id="mandGrad1" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#FFCC80"/>
+                    <stop offset="45%" stop-color="#FFA726"/>
+                    <stop offset="100%" stop-color="#E65100"/>
+                </radialGradient>
+            </defs>
+        </svg>
+
+        <button class="big-btn btn-green" id="start-btn">ПОЧАТИ! 🎉</button>
+    </section>
+
+    <!-- ІГРОВИЙ ЕКРАН -->
+    <section id="quiz-screen" class="screen">
+        <div class="hero-box">
+            <svg id="hero-svg" class="mandarin-svg" viewBox="0 0 200 210" aria-label="Мандаринчик">
+                <path d="M102 58 C126 30, 152 44, 138 66 C126 76, 110 70, 102 58 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="5"/>
+                <path d="M98 62 L98 46" stroke="#6D4C41" stroke-width="7" stroke-linecap="round"/>
+                <g transform="translate(88, 56) rotate(-18)">
+                    <polygon points="-32,8 0,-54 32,8" fill="#AB47BC" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+                    <line x1="-19" y1="-16" x2="19" y2="-16" stroke="#FFEB3B" stroke-width="7" stroke-linecap="round"/>
+                    <circle cx="0" cy="-56" r="10" fill="#FFEB3B" stroke="#FFFFFF" stroke-width="3"/>
+                </g>
+                <ellipse cx="100" cy="126" rx="74" ry="64" fill="url(#mandGrad2)" stroke="#D84315" stroke-width="6"/>
+                <ellipse cx="72" cy="96" rx="18" ry="10" transform="rotate(-25 72 96)" fill="rgba(255,255,255,0.45)"/>
+                <ellipse cx="64" cy="138" rx="14" ry="8" fill="rgba(255,82,82,0.4)"/>
+                <ellipse cx="136" cy="138" rx="14" ry="8" fill="rgba(255,82,82,0.4)"/>
+                <!-- Звичайні очі -->
+                <g id="eyes-normal">
+                    <circle cx="76" cy="116" r="9" fill="#3E2723"/>
+                    <circle cx="73" cy="112" r="3.5" fill="#FFFFFF"/>
+                    <circle cx="124" cy="116" r="9" fill="#3E2723"/>
+                    <circle cx="121" cy="112" r="3.5" fill="#FFFFFF"/>
+                </g>
+                <!-- Радісні очі -->
+                <g id="eyes-happy" style="display:none;">
+                    <path d="M66 118 Q76 104 86 118" fill="none" stroke="#3E2723" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M114 118 Q124 104 134 118" fill="none" stroke="#3E2723" stroke-width="6" stroke-linecap="round"/>
+                </g>
+                <path id="hero-mouth" d="M80 142 Q100 160 120 142" fill="none" stroke="#3E2723" stroke-width="6" stroke-linecap="round"/>
+                <defs>
+                    <radialGradient id="mandGrad2" cx="35%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#FFCC80"/>
+                        <stop offset="45%" stop-color="#FFA726"/>
+                        <stop offset="100%" stop-color="#E65100"/>
+                    </radialGradient>
+                </defs>
+            </svg>
+            <div class="speech-bubble" id="speech-bubble">
+                Обери правильну відповідь! Якщо потрібна допомога — відкривай підказки.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="question-header">
+                <span class="q-badge" id="q-badge">Завдання 1 з 8</span>
+                <button class="speak-btn" id="speak-btn" type="button">🔊 Озвучити</button>
+            </div>
+
+            <h2 class="question-text" id="question-text"></h2>
+
+            <div class="hints-section">
+                <div class="hints-buttons">
+                    <button class="hint-btn" data-idx="0" type="button">💡 Підказка 1</button>
+                    <button class="hint-btn" data-idx="1" type="button">💡 Підказка 2</button>
+                    <button class="hint-btn" data-idx="2" type="button">💡 Підказка 3</button>
+                </div>
+                <div class="hints-list" id="hints-list"></div>
+            </div>
+
+            <div class="options-grid" id="options-grid"></div>
+        </div>
+    </section>
+
+    <!-- ЕКРАН ПЕРЕМОГИ З ПРИЗОМ -->
+    <section id="victory-screen" class="screen">
+        <h1 class="title">УРА! ТИ МОЛОДЕЦЬ!</h1>
+        <p class="subtitle" id="prize-subtitle">Твій приз — склянка свіжого мандаринового соку! Натискай на склянку, щоб випити! 🥤</p>
+
+        <div class="juice-stage">
+            <svg id="juice-svg" class="juice-svg" viewBox="0 0 240 280" aria-label="Склянка мандаринового соку">
+                <defs>
+                    <clipPath id="glassClip">
+                        <polygon points="62,74 178,74 162,250 78,250"/>
+                    </clipPath>
+                    <linearGradient id="juiceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FFB74D"/>
+                        <stop offset="50%" stop-color="#FF9800"/>
+                        <stop offset="100%" stop-color="#EF6C00"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Трубочка -->
+                <path d="M138 110 L166 28 L194 20" fill="none" stroke="#EC407A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M138 110 L166 28 L194 20" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-dasharray="10 12" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+
+                <!-- Скибочка мандарина на краю -->
+                <g transform="translate(64, 72) rotate(-22)">
+                    <circle cx="0" cy="0" r="30" fill="#FF9800" stroke="#E65100" stroke-width="3"/>
+                    <circle cx="0" cy="0" r="24" fill="#FFE082"/>
+                    <line x1="-22" y1="0" x2="22" y2="0" stroke="#FFFFFF" stroke-width="3"/>
+                    <line x1="0" y1="-22" x2="0" y2="22" stroke="#FFFFFF" stroke-width="3"/>
+                    <line x1="-16" y1="-16" x2="16" y2="16" stroke="#FFFFFF" stroke-width="3"/>
+                    <line x1="16" y1="-16" x2="-16" y2="16" stroke="#FFFFFF" stroke-width="3"/>
+                </g>
+
+                <!-- Листочок -->
+                <path d="M72 52 C88 26, 114 34, 98 54 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="3"/>
+
+                <!-- Задній фон склянки -->
+                <polygon points="62,74 178,74 162,250 78,250" fill="rgba(255,255,255,0.5)"/>
+
+                <!-- Сік всередині склянки -->
+                <g clip-path="url(#glassClip)">
+                    <rect id="juice-rect" x="50" y="96" width="140" height="160" fill="url(#juiceGrad)" style="transition: y 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.45s ease;"/>
+                    <!-- Бульбашки -->
+                    <circle class="bubble" cx="98" cy="210" r="7" fill="rgba(255,255,255,0.55)"/>
+                    <circle class="bubble" cx="136" cy="185" r="5" fill="rgba(255,255,255,0.6)"/>
+                    <circle class="bubble" cx="118" cy="150" r="6" fill="rgba(255,255,255,0.5)"/>
+                </g>
+
+                <!-- Контур склянки -->
+                <polygon points="62,74 178,74 162,250 78,250" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>
+                <!-- Блік на склі -->
+                <path d="M78 88 L90 232" stroke="rgba(255,255,255,0.7)" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+            <div class="drink-hint" id="drink-hint">Натисни на склянку, щоб зробити ковток! 🥤</div>
+        </div>
+
+        <button class="big-btn btn-orange" id="replay-btn">Грати ще раз! 🔄</button>
+    </section>
+</div>
+
+<script>
+(() => {
+    // =========================================================
+    // 1. БАЗА З 8 ЗАВДАНЬ (ПО 3 ПІДКАЗКИ В КОЖНОМУ)
+    // =========================================================
+    const QUESTIONS = [
+        {
+            text: "Якого кольору наш головний герой Мандаринчик?",
+            hints: [
+                "Він дуже яскравий, як літнє сонечко на заході.",
+                "Цей колір отримують, якщо змішати жовтий і червоний.",
+                "Морквина та апельсин мають такий самий колір!"
+            ],
+            options: [
+                { emoji: "🟠", label: "Помаранчевий", correct: true },
+                { emoji: "🔵", label: "Синій", correct: false },
+                { emoji: "🟣", label: "Фіолетовий", correct: false }
+            ]
+        },
+        {
+            text: "На яку геометричну фігуру схожий Мандаринчик?",
+            hints: [
+                "У цієї фігури зовсім немає гострих куточків.",
+                "Вона легко котиться по підлозі, як м'ячик.",
+                "Сонце та святкова кулька теж мають таку форму."
+            ],
+            options: [
+                { emoji: "🔺", label: "Трикутник", correct: false },
+                { emoji: "⭕", label: "Круг", correct: true },
+                { emoji: "🟥", label: "Квадрат", correct: false }
+            ]
+        },
+        {
+            text: "Скільки мандаринок ось тут: 🍊 🍊 🍊 ?",
+            hints: [
+                "Спробуй торкнутися пальчиком до кожної мандаринки по черзі.",
+                "Це число більше за два, але менше за чотири.",
+                "Один, два, ..."
+            ],
+            options: [
+                { emoji: "2️⃣", label: "Дві", correct: false },
+                { emoji: "3️⃣", label: "Три", correct: true },
+                { emoji: "5️⃣", label: "П'ять", correct: false }
+            ]
+        },
+        {
+            text: "Який предмет надягають на голову на веселій вечірці?",
+            hints: [
+                "Він різнокольоровий і має форму конуса.",
+                "Зверху на ньому є м'якенький пухнастий помпон.",
+                "Саме такий зараз на голові у нашого Мандаринчика!"
+            ],
+            options: [
+                { emoji: "🎉", label: "Ковпачок", correct: true },
+                { emoji: "🧤", label: "Рукавичка", correct: false },
+                { emoji: "🥾", label: "Чобіток", correct: false }
+            ]
+        },
+        {
+            text: "Який фрукт є найкращим другом і «старшим братом» мандарина?",
+            hints: [
+                "Він теж росте на дереві та має помаранчеву шкірку.",
+                "Він круглий, соковитий і дуже любить ділитися вітаміном C.",
+                "Його назва починається на літеру «А»."
+            ],
+            options: [
+                { emoji: "🥒", label: "Огірок", correct: false },
+                { emoji: "🍊", label: "Апельсин", correct: true },
+                { emoji: "🥔", label: "Картопля", correct: false }
+            ]
+        },
+        {
+            text: "Що потрібно мати, щоб весело танцювати на Мандариновій вечірці?",
+            hints: [
+                "Її ми чуємо вушками, вона буває швидка і повільна.",
+                "Вона лунає з колонок або піаніно.",
+                "Під неї хочеться співати і плескати в долоні!"
+            ],
+            options: [
+                { emoji: "🎵", label: "Музика", correct: true },
+                { emoji: "🛌", label: "Подушка", correct: false },
+                { emoji: "🧽", label: "Губка", correct: false }
+            ]
+        },
+        {
+            text: "Порахуй зірочки для нашого свята: ⭐ ⭐ ⭐ ⭐",
+            hints: [
+                "Подивись уважно на ряд зірочок зверху.",
+                "Це число таке ж, як кількість ніжок у котика чи собачки.",
+                "Один, два, три, ..."
+            ],
+            options: [
+                { emoji: "1️⃣", label: "Одна", correct: false },
+                { emoji: "4️⃣", label: "Чотири", correct: true },
+                { emoji: "7️⃣", label: "Сім", correct: false }
+            ]
+        },
+        {
+            text: "Який смачний та корисний напій ми отримаємо в кінці гри?",
+            hints: [
+                "Він яскраво-помаранчевий і налитий у склянку.",
+                "Його роблять зі стиглих і солодких мандаринчиків.",
+                "Його дуже смачно пити через трубочку!"
+            ],
+            options: [
+                { emoji: "🥤", label: "Мандариновий сік", correct: true },
+                { emoji: "🥣", label: "Суп", correct: false },
+                { emoji: "💧", label: "Дощова вода", correct: false }
+            ]
+        }
+    ];
+
+    // =========================================================
+    // 2. ЕЛЕМЕНТИ ДОМ ТА СТАН
+    // =========================================================
+    const progressRow = document.getElementById('progress-row');
+    const soundBtn = document.getElementById('sound-btn');
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const victoryScreen = document.getElementById('victory-screen');
+    const startBtn = document.getElementById('start-btn');
+    const replayBtn = document.getElementById('replay-btn');
+    const qBadge = document.getElementById('q-badge');
+    const questionText = document.getElementById('question-text');
+    const speakBtn = document.getElementById('speak-btn');
+    const hintsList = document.getElementById('hints-list');
+    const hintButtons = document.querySelectorAll('.hint-btn');
+    const optionsGrid = document.getElementById('options-grid');
+    const speechBubble = document.getElementById('speech-bubble');
+    const heroSvg = document.getElementById('hero-svg');
+    const eyesNormal = document.getElementById('eyes-normal');
+    const eyesHappy = document.getElementById('eyes-happy');
+
+    const juiceSvg = document.getElementById('juice-svg');
+    const juiceRect = document.getElementById('juice-rect');
+    const drinkHint = document.getElementById('drink-hint');
+    const prizeSubtitle = document.getElementById('prize-subtitle');
+
+    let currentIdx = 0;
+    let isLocked = false;
+    let isMuted = false;
+    let juiceSips = 0; // 0..4
+    const MAX_SIPS = 4;
+
+    // =========================================================
+    // 3. ЗВУК (Web Audio API + Web Speech API)
+    // =========================================================
+    let audioCtx = null;
+    function initAudio() {
+        if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playTone(freq, type = 'sine', dur = 0.14, vol = 0.15, slideTo = null) {
+        if (isMuted || !audioCtx) return;
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            if (slideTo) {
+                osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
+            }
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+    }
+
+    function playPop() { playTone(440, 'sine', 0.08, 0.12, 620); }
+    function playWrong() { playTone(260, 'sine', 0.18, 0.12, 200); }
+    function playCorrect() {
+        playTone(523.25, 'triangle', 0.16, 0.18, 659.25);
+        setTimeout(() => playTone(783.99, 'triangle', 0.22, 0.18, 1046.5), 110);
+    }
+    function playSip() {
+        playTone(300, 'sine', 0.14, 0.15, 580);
+        setTimeout(() => playTone(420, 'sine', 0.12, 0.12, 700), 120);
+    }
+    function playFanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            setTimeout(() => playTone(f, 'triangle', 0.35, 0.2), i * 140);
+        });
+    }
+
+    function speakText(text) {
+        if (isMuted || !('speechSynthesis' in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'uk-UA';
+            utter.rate = 0.95;
+            utter.pitch = 1.1;
+            window.speechSynthesis.speak(utter);
+        } catch (e) {}
+    }
+
+    soundBtn.addEventListener('click', () => {
+        initAudio();
+        isMuted = !isMuted;
+        soundBtn.textContent = isMuted ? '🔇' : '🔊';
+        if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    speakBtn.addEventListener('click', () => {
+        initAudio();
+        speakText(QUESTIONS[currentIdx].text);
+    });
+
+    // =========================================================
+    // 4. ПРОГРЕС-БАР (8 МАНДАРИНОК)
+    // =========================================================
+    function renderProgress() {
+        progressRow.innerHTML = '';
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            const span = document.createElement('span');
+            span.className = 'prog-dot';
+            span.textContent = '🍊';
+            if (i < currentIdx) span.classList.add('done');
+            else if (i === currentIdx && quizScreen.classList.contains('active')) span.classList.add('current');
+            progressRow.appendChild(span);
+        }
+    }
+
+    // =========================================================
+    // 5. ЕМОЦІЇ МАНДАРИНЧИКА
+    // =========================================================
+    function setHeroMood(mood) {
+        heroSvg.classList.remove('jump', 'wiggle');
+        void heroSvg.offsetWidth; // перезапуск анімації
+        if (mood === 'happy') {
+            eyesNormal.style.display = 'none';
+            eyesHappy.style.display = 'block';
+            heroSvg.classList.add('jump');
+            setTimeout(() => {
+                eyesNormal.style.display = 'block';
+                eyesHappy.style.display = 'none';
+            }, 900);
+        } else if (mood === 'encourage') {
+            heroSvg.classList.add('wiggle');
+        }
+    }
+
+    // =========================================================
+    // 6. ЛОГІКА ВІКТОРИНИ
+    // =========================================================
+    function showScreen(el) {
+        [startScreen, quizScreen, victoryScreen].forEach(s => s.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    function loadQuestion(idx) {
+        isLocked = false;
+        const q = QUESTIONS[idx];
+        qBadge.textContent = `Завдання ${idx + 1} з ${QUESTIONS.length}`;
+        questionText.textContent = q.text;
+        speechBubble.textContent = "Обери правильну відповідь! Якщо потрібна допомога — відкривай підказки. 💡";
+
+        // Скидання підказок
+        hintsList.innerHTML = '';
+        hintButtons.forEach(btn => {
+            btn.classList.remove('opened');
+            btn.disabled = false;
+        });
+
+        // Варіанти відповідей
+        optionsGrid.innerHTML = '';
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span class="opt-emoji">${opt.emoji}</span><span>${opt.label}</span>`;
+            btn.addEventListener('click', () => handleAnswer(btn, opt));
+            optionsGrid.appendChild(btn);
+        });
+
+        renderProgress();
+    }
+
+    hintButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            initAudio();
+            const hIdx = parseInt(btn.dataset.idx, 10);
+            if (btn.classList.contains('opened')) return;
+            playPop();
+            btn.classList.add('opened');
+            const item = document.createElement('div');
+            item.className = 'hint-item';
+            item.textContent = `💡 Підказка ${hIdx + 1}: ${QUESTIONS[currentIdx].hints[hIdx]}`;
+            hintsList.appendChild(item);
+            speechBubble.textContent = "Ось тобі підказка! Вона допоможе! ✨";
+        });
+    });
+
+    function handleAnswer(btn, opt) {
+        if (isLocked) return;
+        initAudio();
+
+        if (opt.correct) {
+            isLocked = true;
+            btn.classList.add('correct');
+            playCorrect();
+            setHeroMood('happy');
+            speechBubble.textContent = "Ура! Правильно! Ти великий молодець! 🎉";
+
+            setTimeout(() => {
+                currentIdx++;
+                if (currentIdx < QUESTIONS.length) {
+                    loadQuestion(currentIdx);
+                } else {
+                    showVictory();
+                }
+            }, 1100);
+        } else {
+            btn.classList.remove('wrong');
+            void btn.offsetWidth;
+            btn.classList.add('wrong');
+            playWrong();
+            setHeroMood('encourage');
+            speechBubble.textContent = "Майже! Спробуй ще раз або відкрий підказку! 💛";
+        }
+    }
+
+    function startGame() {
+        initAudio();
+        playPop();
+        currentIdx = 0;
+        stopConfetti();
+        showScreen(quizScreen);
+        loadQuestion(0);
+    }
+
+    function showVictory() {
+        currentIdx = QUESTIONS.length;
+        renderProgress();
+        juiceSips = 0;
+        juiceRect.setAttribute('y', 96);
+        juiceRect.setAttribute('height', 160);
+        prizeSubtitle.textContent = "Твій приз — склянка свіжого мандаринового соку! Натискай на склянку, щоб випити! 🥤";
+        drinkHint.textContent = "Натисни на склянку, щоб зробити ковток! 🥤";
+        showScreen(victoryScreen);
+        playFanfare();
+        startConfetti();
+    }
+
+    // =========================================================
+    // 7. ІНТЕРАКТИВНА СКЛЯНКА СОКУ
+    // =========================================================
+    juiceSvg.addEventListener('click', () => {
+        initAudio();
+        if (juiceSips < MAX_SIPS) {
+            juiceSips++;
+            playSip();
+            const remaining = (MAX_SIPS - juiceSips) / MAX_SIPS;
+            const newH = 160 * remaining;
+            const newY = 256 - newH;
+            juiceRect.setAttribute('y', newY);
+            juiceRect.setAttribute('height', newH);
+
+            if (juiceSips < MAX_SIPS) {
+                drinkHint.textContent = `Ням-ням! Ще ковток! (${MAX_SIPS - juiceSips} залишилось) 😋`;
+            } else {
+                drinkHint.textContent = "Смачного! Ти випив увесь сік! 🌟";
+                prizeSubtitle.textContent = "Вечірка вдалася на славу! Хочеш пограти ще? 🎉";
+                playFanfare();
+            }
+        }
+    });
+
+    startBtn.addEventListener('click', startGame);
+    replayBtn.addEventListener('click', startGame);
+
+    // =========================================================
+    // 8. КОНФЕТТІ НА ПЕРЕМОГУ
+    // =========================================================
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRAF = null;
+
+    function resizeConfetti() {
+        cCanvas.width = window.innerWidth;
+        cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function startConfetti() {
+        confettiPieces = [];
+        const colors = ['#FF5252', '#FFD740', '#69F0AE', '#40C4FF', '#E040FB', '#FF6E40', '#FFFFFF'];
+        for (let i = 0; i < 100; i++) {
+            confettiPieces.push({
+                x: Math.random() * cCanvas.width,
+                y: -20 - Math.random() * cCanvas.height,
+                w: 8 + Math.random() * 7,
+                h: 5 + Math.random() * 6,
+                vy: 1.8 + Math.random() * 2.4,
+                vx: (Math.random() - 0.5) * 1.6,
+                rot: Math.random() * Math.PI * 2,
+                vr: (Math.random() - 0.5) * 0.14,
+                color: colors[i % colors.length]
+            });
+        }
+        function tick() {
+            cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            confettiPieces.forEach(p => {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.rot += p.vr;
+                if (p.y > cCanvas.height + 20) {
+                    p.y = -20;
+                    p.x = Math.random() * cCanvas.width;
+                }
+                cCtx.save();
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate(p.rot);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                cCtx.restore();
+            });
+            confettiRAF = requestAnimationFrame(tick);
+        }
+        if (confettiRAF) cancelAnimationFrame(confettiRAF);
+        confettiRAF = requestAnimationFrame(tick);
+    }
+
+    function stopConfetti() {
+        if (confettiRAF) {
+            cancelAnimationFrame(confettiRAF);
+            confettiRAF = null;
+        }
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+    }
+
+    // Початковий рендер прогресу
+    renderProgress();
+})();
+</script>
+</body>
+</html>
